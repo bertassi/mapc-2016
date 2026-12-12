@@ -19,7 +19,7 @@
 	</target>
 
 	<target name="compile" depends="init">
-		<javac srcdir="${basedir}/src" destdir="${build.dir}" encoding="UTF-8"
+		<javac srcdir="${basedir}/src" destdir="${build.dir}" encoding="UTF-8" release="21"
 			debug="true" optimize="true" includeantruntime="false">
 			<classpath refid="project.classpath" />
 		</javac>

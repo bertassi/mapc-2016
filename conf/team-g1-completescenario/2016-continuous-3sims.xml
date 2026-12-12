@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE conf SYSTEM "helpers/2016/config.dtd" [
     <!ENTITY products SYSTEM "helpers/2016/example-products.xml">
-    <!ENTITY facilities SYSTEM "helpers/2016/example-facilities.xml">
+    <!ENTITY facilities SYSTEM "helpers/2016/continuous-facilities-clausthal.xml">
     <!ENTITY jobs SYSTEM "helpers/2016/example-jobs.xml">
-    <!ENTITY facilitiesh SYSTEM "helpers/2016/example-facilities-hannover.xml">
+    <!ENTITY facilitiesh SYSTEM "helpers/2016/continuous-facilities-hannover.xml">
     <!ENTITY jobsh SYSTEM "helpers/2016/example-jobs-hannover.xml">
     <!ENTITY facilitiesl SYSTEM "helpers/2016/example-facilities-london.xml">
     <!ENTITY jobsl SYSTEM "helpers/2016/continuous-jobs-london.xml">

@@ -61,7 +61,7 @@ flowchart TD
 | Onde Ocorria | Sintoma Observado | Causa Raiz Identificada | Solução Implementada |
 |---|---|---|---|
 | `jxmapviewer2-2.0.jar` (`GraphMonitor`) | O monitor desktop original abria exibindo os veículos sobre um fundo cinza, sem desenhar as ruas da cidade. | A classe `OSMTileFactoryInfo` de 2015 requisitava `http://tile.openstreetmap.org`; o OpenStreetMap passou a exigir `https://` via redirecionamento `301`, que o `HttpURLConnection` do Java bloqueia por segurança entre protocolos distintos. | Criação de classe de sobreposição no classpath (`src/org/jxmapviewer/OSMTileFactoryInfo.java`) apontando diretamente para `https://tile.openstreetmap.org`, restaurando o download normal dos blocos PNG `256x256`. |
-| `GraphMonitor.java` e `StartMonitor.java` | Abrir o monitor desktop deixava toda a simulação drasticamente mais lenta e consumia 100% de um núcleo de CPU; além disso, clicar na janela antes do início da partida gerava `NullPointerException` (`world is null`). | Dois defeitos no monitor oficial de 2016: `runMonitor()` consultava objetos RMI em um `while(true)` sem pausa, saturando o servidor, e `run()` chamava `wait()` fora de bloco `synchronized`. | Implementação da subclasse `ThrottledGraphMonitor` em `src/util/StartMonitor.java` limitando o polling RMI a intervalos saudáveis de `180 ms`, adição do botão `Encerrar e Limpar`, documentação da abertura após o `Enter` do servidor e criação da alternativa leve no navegador (`tools/web-monitor.py`). |
+| `GraphMonitor.java` e `StartMonitor.java` | Abrir o monitor desktop deixava a simulação mais lenta. Clicar na janela antes do início da partida podia causar `NullPointerException` (`world is null`). | O monitor legado consulta o RMI em um laço sem pausa. A interface pressupõe que o mundo já esteja disponível. | `ThrottledGraphMonitor` limita as consultas RMI a intervalos de 180 ms. O fluxo integrado aguarda o primeiro passo antes de abrir a janela. A alternativa web lê os registros XML. |
 
 ---
 
@@ -85,7 +85,7 @@ flowchart TD
     P5 --> P6
 ```
 
-Para tornar essa verificação reproduzível em menos de um minuto e sem deixar resíduos no repositório, o script [tools/smoke-test.sh](../../tools/smoke-test.sh) compila os fontes em diretório temporário isolado, levanta o servidor MASSim `1.3.2` e os 32 agentes sob tela virtual (`xvfb-run` no modo silencioso, ou com visualização ao vivo em `--web` e `--monitor`), confere a autenticação `32/32`, a adoção dos `16/16` papéis organizacionais no JaCaMo e a ausência total de erros de configuração, limpando todos os processos e logs temporários ao encerrar.
+O script [tools/smoke-test.sh](../../tools/smoke-test.sh) compila e executa o servidor MASSim `1.3.2` e os dois times em uma pasta temporária. Os consoles dos times usam `xvfb-run`. No modo sem monitor, o teste exige pelo menos 32 autenticações, 16 mensagens de papel de veículo no JaCaMo, avanço até o passo 10 e ausência de `Error in config`. A duração depende da inicialização e do tempo de observação configurado. Ao sair, o script encerra os processos que iniciou. A opção `--keep` preserva os arquivos da execução para diagnóstico.
 
 Com a fundação técnica restaurada e livre de falhas, abriu-se caminho para o passo mais ambicioso do resgate: transformar a prova de conceito de ciclo único de 2016 em uma equipe de operação contínua durante toda a partida — tema do [Capítulo 4](04-operacao-continua-e-sincronia-2026.md).
 

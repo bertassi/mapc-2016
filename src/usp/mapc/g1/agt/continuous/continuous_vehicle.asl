@@ -86,13 +86,26 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
 
 +simEnd
 <-  .print("-------------------- END OF SIMULATION ROUND ----------------");
-    -my_done_job(_);
-    -job_taken(_, _);
-    -claiming_job(_, _);
-    -empty_shop(_, _);
-    -worker_task(_);
-    -m3_done(_)[source(_)];
-    -go_assist(_, _, _)[source(_)].
+    .drop_desire(operate_round(_));
+    .abolish(my_done_job(_)[source(_)]);
+    .abolish(job_taken(_, _)[source(_)]);
+    .abolish(claiming_job(_, _)[source(_)]);
+    .abolish(empty_shop(_, _)[source(_)]);
+    .abolish(overpriced_shop(_)[source(_)]);
+    .abolish(worker_ready(_)[source(_)]);
+    .abolish(worker_task(_)[source(_)]);
+    .abolish(order_done(_, _)[source(_)]);
+    .abolish(m3_at_ws(_, _)[source(_)]);
+    .abolish(m3_done(_)[source(_)]);
+    .abolish(go_assist(_, _, _)[source(_)]);
+    !restart_when_ready.
+
++!restart_when_ready : squad_role(Role) & simStart
+<-  !operate_round(Role).
++!restart_when_ready : squad_role(Role)
+<-  .wait({+simStart});
+    !operate_round(Role).
++!restart_when_ready.
 
 +!wait_sim_ready : step(_) & role(_, _, _, _, _).
 +!wait_sim_ready <- .wait({+step(_)}); !wait_sim_ready.
@@ -251,6 +264,10 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
 /* ---------------- Worker Roles (Drone, Moto, Truck) ---------------- */
 
 +!runSquadDrone
+<-  +squad_role(drone);
+    !operate_round(drone).
+
++!operate_round(drone)
 <-  !wait_sim_ready;
     ?my_squad(Sq, Leader, _, _, _, _);
     !acquire_shop_item(tool1, 1);
@@ -259,6 +276,10 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
     !idle_worker_loop.
 
 +!runSquadMoto
+<-  +squad_role(moto);
+    !operate_round(moto).
+
++!operate_round(moto)
 <-  !wait_sim_ready;
     ?my_squad(Sq, Leader, _, _, _, _);
     !acquire_shop_item(tool3, 1);
@@ -267,6 +288,10 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
     !idle_worker_loop.
 
 +!runSquadTruck
+<-  +squad_role(truck);
+    !operate_round(truck).
+
++!operate_round(truck)
 <-  !wait_sim_ready;
     ?my_squad(Sq, Leader, _, _, _, _);
     .print("[Squad ", Sq, " Truck] Pronto para carga pesada!");
@@ -338,7 +363,6 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
     !assemble_single(material2, Before + 1, 5);
     !make_m2_units(N - 1).
 
-+!assemble_single(_, TargetQty, _) : my_item_qty(_, _) & false.
 +!assemble_single(Prod, TargetQty, _) : my_item_qty(Prod, Q) & Q >= TargetQty.
 +!assemble_single(_, _, 0).
 +!assemble_single(Prod, TargetQty, Tries)
@@ -406,6 +430,10 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
 /* ---------------- Squad Leader Role (Car) ---------------- */
 
 +!runSquadLeader
+<-  +squad_role(leader);
+    !operate_round(leader).
+
++!operate_round(leader)
 <-  !wait_sim_ready;
     ?my_squad(Sq, _, _, _, _, _);
     !stagger_steps(Sq - 1);
@@ -435,6 +463,7 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
       not job_taken(JobId, _) &
       not (claiming_job(JobId, OtherSq) & OtherSq < Sq)
 <-  .broadcast(tell, job_taken(JobId, Sq));
+    .broadcast(untell, claiming_job(JobId, Sq));
     +job_taken(JobId, Sq);
     .print("=== [Squad ", Sq, "] ASSUMIU PEDIDO ", JobId, " (Recompensa $", Reward, ", destino ", Storage, "): ", Items, " ===");
     !execute_job_items(Seq * 100, JobId, Storage, Items);
@@ -442,8 +471,10 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
     .print("=== [Squad ", Sq, "] FINALIZOU PEDIDO ", JobId, "! Partindo para o proximo... ===");
     !leader_job_cycle(Seq + 1).
 
-+!confirm_and_execute_job(Seq, _, _, _, _)
-<-  !skip;
++!confirm_and_execute_job(Seq, JobId, _, _, _)
+<-  ?my_squad(Sq, _, _, _, _, _);
+    .broadcast(untell, claiming_job(JobId, Sq));
+    !skip;
     !leader_job_cycle(Seq).
 
 +!execute_job_items(_, _, _, []).
@@ -452,21 +483,21 @@ best_eligible_job(BestJob, BestStorage, BestReward, BestItems) :-
 <-  ?my_squad(_, _, _, Drone, _, _);
     .send(Drone, achieve, order_m1(Tag, JobId, Storage, Qty));
     !wait_belief(order_done(Tag, drone));
-    -order_done(Tag, drone);
+    -order_done(Tag, drone)[source(_)];
     !execute_job_items(Tag + 1, JobId, Storage, Rest).
 
 +!execute_job_items(Tag, JobId, Storage, [item(material2, Qty) | Rest])
 <-  ?my_squad(_, _, _, _, Moto, _);
     .send(Moto, achieve, order_m2(Tag, JobId, Storage, Qty));
     !wait_belief(order_done(Tag, moto));
-    -order_done(Tag, moto);
+    -order_done(Tag, moto)[source(_)];
     !execute_job_items(Tag + 1, JobId, Storage, Rest).
 
 +!execute_job_items(Tag, JobId, Storage, [item(base3, Qty) | Rest])
 <-  ?my_squad(_, _, _, _, _, Truck);
     .send(Truck, achieve, order_base3(Tag, JobId, Storage, Qty));
     !wait_belief(order_done(Tag, truck));
-    -order_done(Tag, truck);
+    -order_done(Tag, truck)[source(_)];
     !execute_job_items(Tag + 1, JobId, Storage, Rest).
 
 +!execute_job_items(Tag, JobId, Storage, [item(material3, Qty) | Rest])

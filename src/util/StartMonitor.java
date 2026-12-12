@@ -21,20 +21,18 @@ import massim.test.InvalidConfigurationException;
 public class StartMonitor {
 
 	public static void main(String[] args) throws InvalidConfigurationException {
-		String[] monitorArgs = (args != null && args.length > 0)
-			? args
-			: new String[] { "-rmihost", "localhost", "-rmiport", "1099" };
+		boolean managedRun = args.length == 1 && "--cleanup-on-exit".equals(args[0]);
+		String[] monitorArgs = args.length == 0 || managedRun
+			? new String[] { "-rmihost", "localhost", "-rmiport", "1099" }
+			: args;
 
 		ThrottledGraphMonitor monitor = new ThrottledGraphMonitor(monitorArgs);
-		SwingUtilities.invokeLater(() -> attachButton(monitor));
+		SwingUtilities.invokeLater(() -> attachButton(monitor, managedRun));
 		monitor.startLoop();
 	}
 
 	/**
-	 * Fixes two 2016 GraphMonitor performance bugs without touching the original JAR:
-	 * 1) runMonitor() polled getRMIObject() in an unthrottled while(true) loop (100% CPU, starving MASSim server RMI);
-	 * 2) run() called xmlWriteSync.wait() outside synchronized(xmlWriteSync), throwing IllegalMonitorStateException
-	 *    and sleeping 500ms on every unchanged frame.
+	 * Throttles the legacy monitor's RMI polling without replacing the original JAR.
 	 */
 	private static class ThrottledGraphMonitor extends GraphMonitor {
 		private static final long serialVersionUID = 1L;
@@ -70,14 +68,14 @@ public class StartMonitor {
 		}
 	}
 
-	private static void attachButton(JFrame frame) {
+	private static void attachButton(JFrame frame, boolean managedRun) {
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		Container content = frame.getContentPane();
 		JPanel menuBar = findNorthMenuPanel(content);
 		if (menuBar == null) {
 			return;
 		}
-		JButton stopBtn = new JButton("Encerrar e Limpar");
+		JButton stopBtn = new JButton(managedRun ? "Encerrar e Limpar" : "Fechar monitor");
 		stopBtn.setBackground(new Color(220, 38, 38));
 		stopBtn.setForeground(Color.WHITE);
 		stopBtn.setOpaque(true);

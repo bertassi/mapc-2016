@@ -189,7 +189,7 @@ cd docs/contest-2016
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-A opção `--ignore-missing` permite verificar os arquivos disponíveis em um clone. A ausência prevista no manifesto é a do pacote opcional `downloads/massim-2016-1.3.2-bin.tar.xz`, distribuído à parte. Com o pacote no caminho indicado, executar `sha256sum -c SHA256SUMS` no mesmo diretório para exigir todos os itens do manifesto.
+A opção `--ignore-missing` permite verificar os arquivos disponíveis em um clone. A ausência prevista no manifesto é a do [pacote oficial opcional](https://multiagentcontest.org/2016/massim-2016-1.3.2-bin.tar.xz). Com o pacote em `downloads/massim-2016-1.3.2-bin.tar.xz`, executar `sha256sum -c SHA256SUMS` no mesmo diretório para exigir todos os itens do manifesto.
 
 No PowerShell, a conferência de um arquivo pode ser feita comparando a saída de `Get-FileHash` com o valor registrado na linha correspondente:
 

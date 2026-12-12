@@ -18,7 +18,7 @@ flowchart TD
     LIM --> L4
 ```
 
-1. **Parada definitiva em `!skip_forever`:** pelo desenho dos planos, concluída a primeira sequência de compras, montagem e tentativa de entrega, cada papel (`!runCar`, `!runDrone`, `!runMotorcycle`, `!runTruck`) entrava em um laço infinito enviando apenas `skip` até o passo 1000.
+1. **Parada definitiva em `!skip_forever`:** pelo desenho dos planos, concluída a primeira sequência de compras, montagem e tentativa de entrega, cada papel (`!runCar`, `!runDrone`, `!runMotorcycle`, `!runTruck`) entrava em um laço enviando apenas `skip` até o fim da simulação. A configuração fixa do modo original tem 500 passos.
 2. **Receita fixa nos planos:** os identificadores `material3`, `material1`, `base1..3`, `tool1..3` e `workshop1` estavam escritos literalmente nos arquivos `.asl`, sem consulta ao catálogo de receitas `product(...)` nem às ofertas `pricedJob(...)` enviadas pelo servidor.
 3. **Ajudantes fixos e espera no lugar errado:** embora os 16 agentes (`vehicle1` a `vehicle16`) conectassem e adotassem papéis, os ajudantes referenciavam fixamente `assist_assemble(a1)` e todos os carros executavam `!all_at([vehicle2,vehicle3,vehicle4],workshop2)` depois de irem para `workshop1`, onde os ajudantes também iam. Como nenhum ajudante chegava a `workshop2`, nenhum carro passava dessa espera: no teste de dezembro de 2026, o carro `vehicle13` passou 474 passos da primeira simulação nesse aguardo, sem nenhum `assemble(material3)` nem entrega. O estado do código usado na demonstração ao vivo de 17/06/2016 não foi recuperado.
 4. **Falta de autonomia energética e de socorro:** a rotina de recarga em `common-plans.asl` havia sido comentada porque qualquer parada intermediária em um `chargingStation` inviabilizava o agendamento por passo fixo, fazendo veículos ficarem sem bateria no meio das ruas.
@@ -49,7 +49,9 @@ flowchart TD
     S4 <-->|"Reserva distribuída sem colisão (.broadcast claiming_job / job_taken)"| POOL
 ```
 
-Cada esquadrão opera em **ciclo contínuo do passo 0 ao passo 1000**: assim que entrega todos os itens de um trabalho no armazém (`storage`) correspondente, o Carro líder avalia imediatamente os novos `pricedJobs` ativos na cidade, reserva o mais vantajoso cujo prazo ainda seja viável (avisando os líderes dos outros três esquadrões via `.broadcast` para que dois quartetos jamais disputem o mesmo pedido) e inicia a próxima ordem de produção.
+Cada esquadrão repete a seleção e a execução de `pricedJobs` durante a simulação de 1000 passos. O carro líder dá preferência à maior recompensa bruta entre os pedidos elegíveis. Os líderes anunciam a intenção de reservar pelo `.broadcast` e usam o número do esquadrão como desempate entre anúncios recebidos. Depois da confirmação ou desistência, o líder retira o anúncio provisório.
+
+O modo contínuo usa estoques próprios em [Hannover](../../conf/team-g1-completescenario/helpers/2016/continuous-facilities-hannover.xml) e [Clausthal](../../conf/team-g1-completescenario/helpers/2016/continuous-facilities-clausthal.xml). Cada mapa oferece pelo menos quatro unidades de `tool2` e de `tool3`, necessárias aos quatro carros líderes e às quatro motocicletas. O modo original continua usando os estoques de 2016.
 
 ---
 
@@ -67,7 +69,7 @@ sequenceDiagram
 
     loop Operação Contínua (Passo 0 ao Passo 1000)
         Note over L,T: 1. Gestão Preventiva de Bateria e Socorro
-        L->>Srv: Se carga baixa, calcula posto mais próximo e executa charge até completar
+        L->>Srv: Se carga baixa, calcula posto mais próximo e executa charge até 85% da bateria
         T->>Srv: Em caso de pane seca na rua, aciona call_breakdown_service
 
         Note over L,T: 2. Seleção Econômica e Proteção contra Preços Abusivos
@@ -89,7 +91,7 @@ sequenceDiagram
     end
 ```
 
-1. **Proteção financeira contra lojas abusivas:** os agentes comparam os preços publicados pelas lojas e evitam armadilhas econômicas do cenário (como a `shop2` com sobrepreço), preservando o capital de giro da equipe.
+1. **Proteção financeira contra lojas abusivas:** ao visitar uma loja, o agente a marca como abusiva se o preço de `base1` passar de `25` e avisa os colegas, que passam a evitá-la (como a `shop2` de Londres, que cobra `50`), preservando o capital de giro da equipe.
 2. **Entregas parciais nativas (`deliver_job`):** o servidor MASSim aceita entregas fracionadas no `storage` de um pedido, abatendo a quantidade entregue até que o último item seja depositado e toda a recompensa seja creditada — permitindo atender encomendas volumosas em múltiplas viagens sem exceder a capacidade de carga do Carro (`550`).
 3. **Recarga proativa e serviço real de guincho (`call_breakdown_service`):** antes de iniciar deslocamentos longos com bateria baixa, qualquer veículo calcula por distância euclidiana o posto de recarga (`chargingStation`) mais próximo e permanece carregando até restabelecer sua autonomia. Caso algum veículo pesado esgote a carga em trânsito (`charge(0)`), a rotina `wait_tow` aciona a ação oficial `call_breakdown_service` (em vez de `continue`, que mantinha caminhões parados indefinidamente).
 
@@ -133,11 +135,11 @@ A causa raiz estava na interação entre o modelo de múltiplas intenções conc
 
 **A correção em [continuous_vehicle.asl](../../src/usp/mapc/g1/agt/continuous/continuous_vehicle.asl):**
 1. Todas as ordens recebidas pelos ajudantes (`order_m1`, `order_m2`, `order_base3`, `prep_m3_*`) foram transformadas em inserções de uma crença de fila (`+worker_task(...)`), consumida exclusivamente pela **única intenção** do `idle_worker_loop` (`!run_worker_task`), tornando impossível um agente disparar duas ações no mesmo passo.
-2. Padronizou-se a limpeza de crenças distribuídas com `[source(_)]` (inclusive no encerramento `+simEnd`), garantindo que cada rodada comece completamente limpa.
+2. Na troca de rodada, `+simEnd` encerra a intenção operacional da rodada anterior e limpa as crenças de coordenação, inclusive as recebidas de outros agentes (`[source(_)]`). Após `simStart`, cada veículo reinicia a rotina do próprio papel e readquire as ferramentas necessárias.
 
 ---
 
-## Comparativo de Resultados: 2016 vs. 2026 em Partidas de 1000 Passos
+## Comparativo entre os modos original e contínuo
 
 O impacto combinado do saneamento da infraestrutura e da nova arquitetura de esquadrões aparece claramente nos números medidos nas simulações automatizadas:
 
@@ -145,10 +147,10 @@ O impacto combinado do saneamento da infraestrutura e da nova arquitetura de esq
 |---|---|---|
 | **Veículos efetivamente produtivos** | No máximo 4 de 16 pelo desenho; nenhum no código preservado (carros presos em `workshop2`) | **16 de 16 veículos** (4 esquadrões paralelos) |
 | **Comportamento após o 1º trabalho** | Entra em espera passiva (`!skip_forever`) | **Encadeia novos pedidos até o passo 1000** |
-| **Seleção de trabalhos e receitas** | Estática no código-fonte | **Dinâmica** via `pricedJob/6` e `product/3` |
+| **Seleção de trabalhos e receitas** | Pedido e receita predefinidos no plano | Seleção por `pricedJob/6`, com planos de produção específicos para os produtos esperados |
 | **Autonomia de bateria e guincho** | Desativada / falha em `call_breakdown_service` | **Recarga preventiva + guincho operacional** |
 | **Montagens de `material3` (teste curto ~540 passos)** | No máximo 1 tentativa pelo desenho; nenhuma no teste do código preservado | **10 montagens concluídas com 0 falhas de sincronia** |
-| **Partida contínua completa (1000 passos)** | Encerrava atividade logo no início | **17 entregas completas e 12 `material3` fabricados** |
+| **Resultado histórico registrado** | Nenhuma entrega observada no cenário original de 500 passos | **17 entregas completas e 12 `material3` fabricados** na execução contínua registrada de 1000 passos |
 
 ## Evolução competitiva
 

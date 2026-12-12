@@ -66,12 +66,12 @@ flowchart LR
 Cada veículo instancia seu próprio artefato CArtAgO (`perso_art_vehicle1` até `perso_art_vehicle16`) associado exclusivamente à sua conexão (`connectionA1` a `connectionA16` em `eismassimconfig.xml`). Esse isolamento evita contenção de *locks* internos do CArtAgO quando os 16 veículos processam percepções e enviam ações simultaneamente.
 
 ### 2. Dreno completo da fila de percepções em `receiving()`
-Como `eismassimconfig.xml` utiliza `queued="yes"` para preservar mensagens assíncronas críticas como `simStart` e `simEnd`, cada chamada a `getAllPercepts()` no `eismassim-2.8` retira apenas um elemento da fila (`poll()`). Para impedir que atrasos momentâneos acumulem passos velhos na fila, a operação interna `receiving()` executa um laço `while (true)` que esvazia todos os pacotes pendentes naquela janela de `100 ms`, garantindo que todos os veículos do esquadrão operem sempre sincronizados no passo corrente do servidor.
+Como `eismassimconfig.xml` utiliza `queued="yes"`, cada chamada a `getAllPercepts()` no `eismassim-2.8` retira apenas um pacote da fila. `receiving()` processa os pacotes pendentes a cada ciclo de coleta de 100 ms para reduzir o atraso. Os pacotes `simStart` e `simEnd` são tratados separadamente dos pacotes numerados, inclusive quando chegam em sequência.
 
 ### 3. Separação entre percepções estáticas de partida e percepções dinâmicas de passo
 No final de `EISArtifact.java`, dois conjuntos controlam o ciclo de vida das propriedades observáveis:
-* **`match_obs_prop`** (`steps`, `product`, `role`): atributos recebidos uma única vez no `simStart` e mantidos fixos até o fim da simulação;
-* **`step_obs_prop`** (`step`, `charge`, `load`, `lat`, `lon`, `routeLength`, `inFacility`, `item`, `shop`, `workshop`, `chargingStation`, `dump`, `storage`, `auctionJob`, `pricedJob`, `jobTaken`, `lastAction`, `lastActionParam`, `lastActionResult`, `simEnd`, etc.): percepções recalculadas a cada turno por diferencial entre o passo anterior e o atual, publicando **`step(N)` sempre por último** para sinalizar ao agente Jason que todas as demais crenças daquele turno já estão consistentes.
+* **`match_obs_prop`** (`steps`, `product`, `role`, `simStart`): propriedades mantidas até o encerramento da rodada. `simStart` é publicado depois das demais crenças de partida.
+* **`step_obs_prop`** (`step`, `charge`, `load`, `routeLength`, `pricedJob`, `lastActionResult`, entre outras): percepções atualizadas por diferença entre pacotes de passo. O artefato publica `step(N)` por último. Ao receber `simEnd`, limpa as propriedades de partida e de passo e publica o encerramento.
 
 > **Inclusão de percepções:** `match_obs_prop` e `step_obs_prop` definem as propriedades observáveis. Para expor um atributo adicional do protocolo de 2016 aos agentes Jason, como `map` ou `seedCapital` do `simStart`, acrescentar o nome da percepção ao conjunto correspondente em `EISArtifact.java`.
 

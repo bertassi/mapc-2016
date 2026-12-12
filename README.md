@@ -4,7 +4,7 @@ Este repositório contém a implementação de uma equipe de agentes autônomos 
 
 Pendências operacionais e próximo passo: detalhes no [estado do projeto](control/STATUS.md).
 
-Os guias de arquitetura, a história do projeto e as regras da competição estão no [índice da documentação](#documentação).
+O [guia de instalação e execução](docs/installation.md) cobre Windows e Ubuntu. Os guias de arquitetura, a história do projeto e as regras da competição estão no [índice da documentação](#documentação).
 
 ---
 
@@ -53,6 +53,8 @@ A explicação detalhada de cada pilar e de como programá-los está em [docs/ar
 
 No cenário **Agents in the City** (TU Clausthal), duas equipes de **16 veículos** circulam pelas ruas reais de Londres, Hannover, Clausthal ou San Francisco comprando matérias-primas e ferramentas (`shop`), montando produtos compostos em oficinas (`workshop`), recarregando baterias (`chargingStation`) e entregando encomendas em armazéns (`storage`). Regras completas e portal navegável em [docs/contest-2016/README.md](docs/contest-2016/README.md) e [docs/contest-2016/index.html](docs/contest-2016/index.html).
 
+Os cenários fixos deste repositório usam Londres, Hannover e Clausthal. Cada simulação dura 500 passos no modo original e 1000 no contínuo. A configuração aleatória da competição usa Londres, Hannover e San Francisco.
+
 ### Time A — Equipe Cooperativa JaCaMo (`timeA` / `jcmTeam`)
 * **O que se esperava e suas limitações em 2016 ([scenario1.jcm](scenario1.jcm)):** demonstrar a viabilidade de ponta a ponta da coordenação entre Jason, CArtAgO e Moise. Os 16 veículos autenticavam e assumiam seus papéis, e seguiam uma receita estática no código (comprar insumos e ferramentas, montar um `material3` em `workshop1`, entregar um `pricedJob` e entrar em espera passiva com `!skip_forever`), sem recarga autônoma de bateria. No código preservado, porém, o plano `runCar` vai para `workshop1` e espera os ajudantes em `workshop2`, de modo que a montagem nunca começa: no teste de dezembro de 2026, o carro `vehicle13` passou 474 passos da primeira simulação nesse aguardo, sem nenhum `assemble(material3)` nem entrega. O estado do código usado na demonstração ao vivo de 17/06/2016 não foi recuperado.
 * **Como ficou em 2026 ([conf/team-g1/continuous.jcm](conf/team-g1/continuous.jcm) via `-Pcontinuous`):** todos os **16 veículos** trabalham ativamente do passo 0 ao passo 1000 divididos em **4 esquadrões autônomos**, escolhendo pedidos em tempo real sem colisão, decompondo receitas (`material1`, `material2` e `material3`), desviando de lojas com preços abusivos, recarregando baterias preventivamente, acionando guincho (`call_breakdown_service`) e sincronizando montagens cooperativas sem perda de passo.
@@ -65,10 +67,16 @@ No cenário **Agents in the City** (TU Clausthal), duas equipes de **16 veículo
 
 ## Como Executar
 
-Todos os comandos devem ser executados a partir da raiz do repositório. Para os comandos `./gradlew`, o único pré-requisito é **JDK 21+** (o **Gradle Wrapper** já está incluído e configura automaticamente o toolchain Java 21). Os dois times abrem consoles gráficos por padrão, exigindo sessão gráfica ou `xvfb-run`. O script `tools/smoke-test.sh` exige também `xvfb-run` (pacote `xvfb`), pois sempre sobe os dois times sob tela virtual, e `python3` no modo `--web`.
+Executar os comandos a partir da raiz do repositório. O Gradle usa um **JDK 21 instalado** para o toolchain. O Wrapper baixa o Gradle no primeiro uso, se a distribuição ainda estiver ausente do cache. No PowerShell, usar `./gradlew.bat` em vez de `./gradlew`. Os dois times abrem consoles gráficos por padrão. A execução integrada abaixo usa Linux ou WSL com Bash, `xvfb-run`, `xauth` e `setsid`, além de `python3` no modo `--web`. O modo `--monitor` exige uma sessão gráfica acessível.
+
+O mesmo clone pode ser atualizado no Windows ou no Linux com `git pull --ff-only`. Para validar a compilação após uma atualização, usar `./gradlew.bat classes` no Windows ou `./gradlew classes` no Linux.
+
+Os comandos de instalação e a configuração do Java estão no [guia para Windows e Ubuntu](docs/installation.md).
+
+Os XMLs incluem contas de teste. Executar o MASSim em máquina ou rede de testes, com acesso externo às portas de simulação e RMI restringido. O monitor web escuta em `127.0.0.1`.
 
 ### Execução Integrada em 1 Comando (Com Limpeza Automática)
-O script [tools/smoke-test.sh](tools/smoke-test.sh) compila em pasta temporária, sobe o servidor e os dois times, dispara a partida assim que os 32 agentes conectam e **remove 100% dos arquivos temporários e logs ao encerrar**:
+O script [tools/smoke-test.sh](tools/smoke-test.sh) compila e executa a partida em uma pasta temporária. A partida inicia após 32 autenticações. Ao sair, o script encerra os processos que iniciou e remove a pasta da execução. Usar `--keep` para preservar essa pasta com logs, XMLs e cache:
 
 ```bash
 ./tools/smoke-test.sh                         # Validação rápida sem janelas (modo 2016)
@@ -78,31 +86,25 @@ O script [tools/smoke-test.sh](tools/smoke-test.sh) compila em pasta temporária
 ./tools/smoke-test.sh --continuous --monitor  # 4 esquadrões contínuos no monitor desktop
 ```
 
-Tanto a interface `--web` quanto a janela `--monitor` trazem um botão vermelho de encerramento no topo (**`Encerrar e Limpar`** no monitor desktop e **`Encerrar e Limpar Tudo`** no navegador) para finalizar todos os processos e limpar o diretório imediatamente.
+Na execução integrada, o botão **`Encerrar e Limpar`** no monitor desktop ou **`Encerrar e Limpar Tudo`** no navegador encerra a execução. O modo sem monitor observa a partida por 40 segundos após o início, ou pelo tempo de `--wait=N`. O modo web aceita `--port=N` para trocar a porta local `8765`.
 
 ### Execução Passo a Passo da Competição (Terminais Separados)
-Para subir cada processo manualmente e acompanhar os terminais individualmente, deve-se seguir **exatamente esta ordem**:
+Os passos abaixo funcionam no Windows nativo e no Linux. Usar um terminal por linha, com a raiz do repositório como diretório de trabalho.
 
-```bash
-# Terminal 1 — Servidor MASSim (-Pcontinuous ativa o cenário contínuo de 2026)
-./gradlew server -Pcontinuous
+| Processo | Windows (PowerShell) | Linux (Bash) |
+|---|---|---|
+| Servidor MASSim | `./gradlew.bat server -Pcontinuous` | `./gradlew server -Pcontinuous` |
+| Time A (JaCaMo/Jason) | `./gradlew.bat timeA -Pcontinuous` | `./gradlew timeA -Pcontinuous` |
+| Time B (Java) | `./gradlew.bat timeB` | `./gradlew timeB` |
+| Monitor desktop (após a largada) | `./gradlew.bat monitor` | `./gradlew monitor` |
 
-# Terminal 2 — Time A em JaCaMo/Jason (-Pcontinuous ativa os 4 esquadrões contínuos)
-./gradlew timeA -Pcontinuous
-
-# Terminal 3 — Time B em Java (necessário para completar os 32 agentes esperados pelo servidor)
-./gradlew timeB
-```
+Para executar o cenário original, omitir `-Pcontinuous` nas duas primeiras linhas. Após iniciar os dois times, aguardar as 32 autenticações e pressionar **Enter** no terminal do servidor. O monitor web também pode acompanhar uma partida manual no Windows ou Linux. Com Python 3, executar `python tools/web-monitor.py 8765 xmls` em outro terminal (`python3` no Linux) e abrir `http://127.0.0.1:8765` no navegador.
 
 1. **Sincronismo de largada:** subir o `timeA` antes do `timeB` não gera vantagem para nenhum lado — o servidor mantém todos os veículos em espera até que os 32 agentes estejam autenticados e a tecla **`Enter`** seja pressionada no **Terminal 1** (disparando o passo 0 simultaneamente para ambos).
-2. **Abertura do monitor desktop:** somente **depois de pressionar `Enter` no servidor**, o monitor deve ser aberto em um 4º terminal (abri-lo e clicar na janela antes do início da simulação causa `NullPointerException` no `GraphMonitor` legado por ausência do objeto `world`):
-   ```bash
-   # Terminal 4 — Monitor Desktop RMI (após pressionar Enter no Terminal 1)
-   ./gradlew monitor
-   ```
+2. **Abertura do monitor desktop:** aguardar o primeiro passo no console do servidor antes de abrir o monitor. Antes disso, o `GraphMonitor` legado pode lançar `NullPointerException` porque o mundo ainda não está disponível no RMI.
    Ao final de cada uma das 3 simulações, o vencedor oficial (`Winner of ... : A` ou `B`) é impresso no console do **Terminal 1**.
 
-> **Atenção sobre limpeza de logs (execução manual ou por agentes de IA):** quando **não** se utiliza a execução integrada (`./tools/smoke-test.sh`), o servidor e os agentes geram grande quantidade de arquivos temporários em `log/`, `xmls/`, `graphs/`, `bin/`, `build/` e `*.raw`. O encerramento deve sempre incluir a limpeza do repositório com `./tools/clean.sh` (ou `./gradlew clean`). Quando um assistente de inteligência artificial executa os processos separadamente, **deve-se instruí-lo explicitamente a rodar `./tools/clean.sh` ao terminar**.
+> **Limpeza da execução manual:** encerrar os processos nos respectivos terminais e executar `./gradlew.bat clean` no Windows ou `./gradlew clean` no Linux. `./tools/clean.sh` também pode ser usado no Linux. O botão dos monitores iniciados manualmente fecha apenas o respectivo monitor.
 
 ### Comandos de Build (Gradle Wrapper e Apache Ant)
 
@@ -172,6 +174,7 @@ A pasta [`docs/`](docs/README.md) reúne os guias e o acervo do projeto.
 
 | Assunto | Conteúdo |
 |---|---|
+| [Instalação e execução](docs/installation.md) | Dependências, compilação, partida e atualização no Windows nativo e no Ubuntu. |
 | [Arquitetura com JaCaMo](docs/architecture/README.md) | Como Jason, AgentSpeak, CArtAgO, EIS e Moise se integram, com exemplos e links para o código. |
 | [História e evolução](docs/origin-story/README.md) | Origem na USP, retomada do projeto dez anos depois, operação dos quatro esquadrões e [propostas para competir melhor](docs/origin-story/04-operacao-continua-e-sincronia-2026.md#evolução-competitiva). |
 | [Regras e resultados do MAPC 2016](docs/contest-2016/README.md) · [Portal HTML](docs/contest-2016/index.html) | Regras do cenário City, ações dos veículos, pontuação, resultados e documentos oficiais. |

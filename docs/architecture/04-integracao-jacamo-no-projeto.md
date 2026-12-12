@@ -45,7 +45,7 @@ flowchart TD
     S3["Barreira de Autenticação: os 32 agentes conectam e ficam parados aguardando simStart"]
     S4["Passo 3 — Pressionar Enter no console do Servidor: partida inicia no Passo 0 para ambos no mesmo instante"]
     S5["Passo 4 — Abrir o Monitor Desktop (./gradlew monitor) já com o mundo criado"]
-    S6["Passo 5 — Ao encerrar execuções manuais, limpar resíduos com ./tools/clean.sh"]
+    S6["Passo 5 — Ao encerrar execuções manuais, limpar resíduos com ./gradlew clean (gradlew.bat no Windows) ou ./tools/clean.sh no Linux"]
 
     S1 --> S2
     S2 --> S3
@@ -55,9 +55,9 @@ flowchart TD
 ```
 
 1. **Sincronismo rigoroso de largada:** enquanto o operador não aguarda as `32/32` conexões e não pressiona `Enter` no console do servidor, **nenhum passo de simulação existe**. O servidor dispara o pacote `simStart` e o `step(0)` simultaneamente para todos os 32 veículos, concedendo a mesma janela de tempo em cada turno para ambos os times.
-2. **Por que abrir o `./gradlew monitor` somente após o `Enter`:** antes de o servidor iniciar a primeira simulação (`sim1of3`), o objeto `world` ainda é nulo no serviço RMI; se o monitor desktop de 2016 for aberto antes da largada e receber um clique na interface, o renderizador interno lança `NullPointerException`. Abrindo-o após o `Enter` (ou usando `./tools/smoke-test.sh --continuous --monitor` / `--web`), a visualização já encontra a cidade carregada.
+2. **Abertura do monitor desktop:** aguardar o primeiro passo no console do servidor após o `Enter`. Antes desse passo, o serviço RMI pode ainda não ter o objeto `world`, e o renderizador legado pode lançar `NullPointerException`. O script integrado aguarda o primeiro passo automaticamente.
 3. **Por que os veículos azuis (Time B) permanecem parados no mapa:** a configuração padrão de `./gradlew timeB` instancia `massim.javaagents.agents.SimpleAgent`, um agente de referência propositalmente passivo que apenas cumpre o protocolo de autenticação e responde `skip` a cada turno para permitir que o servidor valide os 32 slots da partida. Para assistir a uma disputa competitiva real entre duas equipes ativas, é necessário substituir ou estender o Time B com outra implementação estratégica.
-4. **Cuidado com a limpeza em execuções não integradas:** sempre que os processos forem iniciados separadamente (manualmente ou por um agente de inteligência artificial), a execução gera dezenas de megabytes em `log/`, `xmls/`, `graphs/` e `*.raw`. A finalização deve sempre incluir `./tools/clean.sh` (ou recorrer a `./tools/smoke-test.sh`, que automatiza subida e limpeza completa).
+4. **Limpeza de execuções manuais:** após encerrar os processos nos respectivos terminais, executar `./gradlew.bat clean` no Windows ou `./gradlew clean` no Linux para remover arquivos gerados. `./tools/clean.sh` também pode ser usado no Linux. A execução integrada com `./tools/smoke-test.sh` controla seus próprios processos e usa uma pasta temporária. Com `--keep`, essa pasta permanece disponível para inspeção.
 
 ---
 

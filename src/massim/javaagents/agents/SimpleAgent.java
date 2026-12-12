@@ -5,6 +5,7 @@ import eis.iilang.Percept;
 import massim.javaagents.Agent;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 
 /*
@@ -49,6 +50,11 @@ public class SimpleAgent extends Agent {
 	 * Método para criação de logs.
 	 */
 	private void createIO() {
+		closeRoundFile(in);
+		closeRoundFile(out);
+		in = null;
+		out = null;
+		lastAction = null;
 		logpath = new File("log/" + System.currentTimeMillis() / (1000));
 		logfile = new File(logpath + "/" + name + "-" + simCounter);
 		actionconf = new File("conf/team-g1/actionconf/" + name + "-" + simCounter);
@@ -65,11 +71,11 @@ public class SimpleAgent extends Agent {
 
 		try {
 
-			out = new FileWriter(logfile);
+			out = new FileWriter(logfile, StandardCharsets.UTF_8);
 			out.write(name + " starting log at " + System.currentTimeMillis() + "\n");
 
 			if (actionconf.exists()) {
-				in = new BufferedReader(new FileReader(actionconf));
+				in = new BufferedReader(new FileReader(actionconf, StandardCharsets.UTF_8));
 			}
 
 		}
@@ -78,10 +84,33 @@ public class SimpleAgent extends Agent {
 		}
 	}
 
+	private void closeRoundFile(Closeable file) {
+		if (file != null) {
+			try {
+				file.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
 	@Override
 	public Action step() {
 
 		boolean newStep = true;
+		Collection<Percept> percepts = getAllPercepts();
+		for (Percept percept : percepts) {
+			if (percept.getName().equals("step")) {
+				int step = Integer.parseInt(percept.getParameters().get(0).toProlog());
+				if (step < lastStep) {
+					simCounter++;
+					createIO();
+				}
+				newStep = step != lastStep;
+				lastStep = step;
+				break;
+			}
+		}
 
 		// Realiza o log das percepções do ambiente.
 		if (out != null) {
@@ -93,7 +122,6 @@ public class SimpleAgent extends Agent {
 				e.printStackTrace();
 			}
 
-			Collection<Percept> percepts = getAllPercepts();
 
 			// Começa a pegar as percepções.
 			for (Percept p : percepts) {
@@ -109,19 +137,6 @@ public class SimpleAgent extends Agent {
 					println("Estou na posição: " + p.getParameters().get(0).toString());
 				}
 
-				// Detecta qual passo a simulação está.
-				if (p.getName().equals("step")) {
-					int step = Integer.parseInt(p.getParameters().get(0).toProlog());
-
-					if (step < lastStep) {
-						simCounter++;
-						createIO();
-					}
-					else if (step == lastStep) {
-						newStep = false;
-					}
-					lastStep = step;
-				}
 
 			}
 			try {

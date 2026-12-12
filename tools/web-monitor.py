@@ -6,10 +6,12 @@ import json
 import os
 import re
 import sys
+import threading
 import xml.etree.ElementTree as ET
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 XML_ROOT = sys.argv[2] if len(sys.argv) > 2 else "xmls"
+MANAGED = "--managed" in sys.argv[3:]
 
 HTML = """<!DOCTYPE html>
 <html lang="pt-BR">
@@ -49,7 +51,7 @@ HTML = """<!DOCTYPE html>
 <body class="hide-labels">
 <div id="sidebar">
   <h1>MAPC 2016 — Monitor Web</h1>
-  <button id="btnStop" class="btn-stop" onclick="stopAndClean()">⏹ Encerrar e Limpar Tudo</button>
+  <button id="btnStop" class="btn-stop" onclick="stopMonitor()">__STOP_LABEL__</button>
   <div class="card">
     <div id="simName" style="color:#9ca3af;font-size:11px;">Aguardando início da simulação...</div>
     <div class="step">Step: <span id="stepNum">-</span></div>
@@ -181,14 +183,20 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 let facMarkers = {};
 let agMarkers = {};
-let fitted = false;
+let currentSimulation = null;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
 
 function makeFacMarkerIcon(f) {
   const w = Math.round(28 * iconScale), h = Math.round(38 * iconScale);
   const anchorX = Math.round(14 * iconScale), anchorY = Math.round(32 * iconScale);
   return L.divIcon({
     className: '',
-    html: `<div class="pin-wrap">${facilitySvg(f.type, iconScale)}<div class="pin-label">${f.name}</div></div>`,
+    html: `<div class="pin-wrap">${facilitySvg(f.type, iconScale)}<div class="pin-label">${escapeHtml(f.name)}</div></div>`,
     iconSize: [w, h],
     iconAnchor: [anchorX, anchorY]
   });
@@ -231,20 +239,24 @@ function applyState(d) {
   document.getElementById('simName').textContent = d.simulation || '';
   document.getElementById('stepNum').textContent = d.step;
 
-  if (!fitted && d.bounds) {
-    map.fitBounds([[d.bounds[0], d.bounds[1]], [d.bounds[2], d.bounds[3]]]);
-    fitted = true;
+  if (currentSimulation !== d.simulation) {
+    Object.values(facMarkers).forEach(m => map.removeLayer(m));
+    Object.values(agMarkers).forEach(m => map.removeLayer(m));
+    facMarkers = {};
+    agMarkers = {};
+    currentSimulation = d.simulation;
+    if (d.bounds) map.fitBounds([[d.bounds[0], d.bounds[1]], [d.bounds[2], d.bounds[3]]]);
   }
 
   document.getElementById('teams').innerHTML = d.teams.map((t, i) =>
-    `<div class="team-row" style="color:${TEAM_COLORS[i] || '#fff'}"><span>Time ${t.name}</span><span>$ ${Number(t.money).toLocaleString()}</span></div>`
+    `<div class="team-row" style="color:${TEAM_COLORS[i] || '#fff'}"><span>Time ${escapeHtml(t.name)}</span><span>$ ${Number(t.money).toLocaleString()}</span></div>`
   ).join('');
 
   for (const f of d.facilities) {
     if (!facMarkers[f.name]) {
       facMarkers[f.name] = L.marker([f.lat, f.lon], { icon: makeFacMarkerIcon(f), zIndexOffset: 300 }).addTo(map);
     }
-    facMarkers[f.name].bindPopup(`<b>${f.name}</b> (${f.type})<br/><pre style="margin:4px 0;font-size:11px">${f.info||''}</pre>`);
+    facMarkers[f.name].bindPopup(`<b>${escapeHtml(f.name)}</b> (${escapeHtml(f.type)})<br/><pre style="margin:4px 0;font-size:11px">${escapeHtml(f.info)}</pre>`);
   }
 
   const teamNames = d.teams.map(t => t.name);
@@ -259,13 +271,13 @@ function applyState(d) {
       agMarkers[a.name].setLatLng([a.lat, a.lon]);
     }
     agMarkers[a.name].bindPopup(
-      `<b>${a.name}</b> (${a.role} — Time ${a.team})<br/>` +
-      `Ação: <code>${a.lastAction}(${a.lastActionParam})</code> → ${a.lastActionResult}<br/>` +
-      `Bateria: ${a.charge}/${a.batteryCapacity} | Carga: ${a.load}/${a.loadCapacity}<br/>` +
-      `Itens: ${a.products || 'nenhum'}`
+      `<b>${escapeHtml(a.name)}</b> (${escapeHtml(a.role)} — Time ${escapeHtml(a.team)})<br/>` +
+      `Ação: <code>${escapeHtml(a.lastAction)}(${escapeHtml(a.lastActionParam)})</code> → ${escapeHtml(a.lastActionResult)}<br/>` +
+      `Bateria: ${escapeHtml(a.charge)}/${escapeHtml(a.batteryCapacity)} | Carga: ${escapeHtml(a.load)}/${escapeHtml(a.loadCapacity)}<br/>` +
+      `Itens: ${escapeHtml(a.products || 'nenhum')}`
     );
     if (tIdx === 0) {
-      rows.push(`<div class="ag-item"><span><b>${a.name}</b> (${a.role})</span><span>${a.lastAction} [${a.lastActionResult}] ⚡${a.charge}</span></div>`);
+      rows.push(`<div class="ag-item"><span><b>${escapeHtml(a.name)}</b> (${escapeHtml(a.role)})</span><span>${escapeHtml(a.lastAction)} [${escapeHtml(a.lastActionResult)}] ⚡${escapeHtml(a.charge)}</span></div>`);
     }
   }
   document.getElementById('agList').innerHTML = rows.join('');
@@ -273,13 +285,20 @@ function applyState(d) {
 
 let stopped = false;
 
-async function stopAndClean() {
+async function stopMonitor() {
   stopped = true;
   const btn = document.getElementById('btnStop');
   btn.disabled = true;
-  btn.textContent = 'Limpando e encerrando...';
-  try { await fetch('/api/stop', { method: 'POST' }); } catch (e) {}
-  document.body.innerHTML = '<div style="margin:auto;text-align:center;padding:40px"><h2>⏹ Simulação encerrada!</h2><p style="color:#9ca3af">Todos os processos foram parados e os arquivos temporários foram apagados.<br/>Você já pode fechar esta aba do navegador.</p></div>';
+  btn.textContent = 'Solicitando encerramento...';
+  try {
+    const response = await fetch('/api/stop', { method: 'POST' });
+    if (!response.ok) throw new Error(response.statusText);
+    btn.textContent = 'Encerramento solicitado. Pode fechar esta aba.';
+  } catch (e) {
+    stopped = false;
+    btn.disabled = false;
+    btn.textContent = 'Falha ao encerrar. Tentar novamente.';
+  }
 }
 
 async function poll() {
@@ -316,10 +335,10 @@ def latest_xml():
 
 
 def parse_state():
-    path = latest_xml()
-    if not path:
-        return {"ready": False}
     try:
+        path = latest_xml()
+        if not path:
+            return {"ready": False}
         root = ET.parse(path).getroot()
         st = root.find("state")
         if st is None:
@@ -372,11 +391,9 @@ def parse_state():
             "agents": agents,
             "teams": teams,
         }
-    except Exception:
+    except (OSError, ET.ParseError, ValueError):
         return {"ready": False}
 
-
-import threading
 
 SERVER = None
 
@@ -386,7 +403,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return
 
     def do_POST(self):
-        if self.path.startswith("/api/stop"):
+        if self.path == "/api/stop":
+            origin = self.headers.get("Origin")
+            if origin and origin not in {f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"}:
+                self.send_error(403)
+                return
             body = b'{"stopped":true}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -398,18 +419,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
 
     def do_GET(self):
-        if self.path.startswith("/api/state"):
+        if self.path == "/api/state":
             payload = json.dumps(parse_state()).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
             self.wfile.write(payload)
-        else:
-            body = HTML.encode("utf-8")
+        elif self.path == "/":
+            stop_label = "⏹ Encerrar e Limpar Tudo" if MANAGED else "Fechar monitor"
+            body = HTML.replace("__STOP_LABEL__", stop_label).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             self.wfile.write(body)
+        else:
+            self.send_error(404)
 
 
 if __name__ == "__main__":

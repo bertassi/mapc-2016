@@ -146,10 +146,32 @@ public class EISArtifact extends Artifact {
 					// so the perceived step never lags behind the server (1 per 100ms never catches up)
 					while (true) {
 						Collection<Percept> percepts = ei.getAllPercepts(agent).get(agentToEntity.get(agent));
-						if (percepts.isEmpty())
+						if (percepts == null || percepts.isEmpty())
 							break;
+						if (percepts.stream().anyMatch(p -> p.getName().equals("simEnd"))) {
+							cleanObsProps(step_obs_prop);
+							cleanObsProps(match_obs_prop);
+							defineObsProperty("simEnd");
+							lastStep = -1;
+							previousPercepts = new ArrayList<>();
+							continue;
+						}
+						if (percepts.stream().anyMatch(p -> p.getName().equals("simStart"))) {
+							cleanObsProps(step_obs_prop);
+							cleanObsProps(match_obs_prop);
+							for (Percept percept : percepts) {
+								if (match_obs_prop.contains(percept.getName())) {
+									Literal literal = Translator.perceptToLiteral(percept);
+									defineObsProperty(literal.getFunctor(), (Object[]) literal.getTermsArray());
+								}
+							}
+							defineObsProperty("simStart");
+							lastStep = -1;
+							previousPercepts = new ArrayList<>();
+							continue;
+						}
 						int currentStep = getCurrentStep(percepts);
-						if (lastStep != currentStep) { // only updates if it is a new step
+						if (currentStep >= 0 && lastStep != currentStep) {
 							lastStep = currentStep;
 							udpatePerception(agent, previousPercepts, percepts);
 							previousPercepts = percepts;
@@ -169,7 +191,7 @@ public class EISArtifact extends Artifact {
 				return Integer.parseInt(percept.getParameters().getFirst().toString());
 			}
 		}
-		return -10;
+		return -1;
 	}	
 
 	private void udpatePerception(String agent, Collection<Percept> previousPercepts, Collection<Percept> percepts) throws JasonException {
@@ -193,20 +215,11 @@ public class EISArtifact extends Artifact {
 					Literal literal = Translator.perceptToLiteral(percept);
 					if (percept.getName().equals("step")) {
 						step = literal;
-					} else if (percept.getName().equals("simEnd")) {
-						cleanObsProps(step_obs_prop);
-						cleanObsProps(match_obs_prop);
-						defineObsProperty(percept.getName(), (Object[]) literal.getTermsArray());
-						break;
 					} else {
 						//logger.info("adding "+literal);
 						defineObsProperty(percept.getName(), (Object[]) literal.getTermsArray());
 					}
 				}
-			} else if (match_obs_prop.contains(percept.getName())) {
-				Literal literal = Translator.perceptToLiteral(percept);
-				//logger.info("adding "+literal);
-				defineObsProperty(literal.getFunctor(), (Object[]) literal.getTermsArray());				
 			}
 		}
 		
@@ -267,6 +280,7 @@ public class EISArtifact extends Artifact {
 		"steps",
 		"product",
 		"role",
+		"simStart",
 	}));
 	
 	static Set<String> step_obs_prop = new HashSet<String>( Arrays.asList(new String[] {
