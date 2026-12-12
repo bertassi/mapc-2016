@@ -51,7 +51,7 @@ flowchart TD
 
 Cada esquadrão repete a seleção e a execução de `pricedJobs` durante a simulação de 1000 passos. O carro líder dá preferência à maior recompensa bruta entre os pedidos elegíveis. Os líderes anunciam a intenção de reservar pelo `.broadcast` e usam o número do esquadrão como desempate entre anúncios recebidos. Depois da confirmação ou desistência, o líder retira o anúncio provisório.
 
-O modo contínuo usa estoques próprios em [Hannover](../../conf/team-g1-completescenario/helpers/2016/continuous-facilities-hannover.xml) e [Clausthal](../../conf/team-g1-completescenario/helpers/2016/continuous-facilities-clausthal.xml). Cada mapa oferece pelo menos quatro unidades de `tool2` e de `tool3`, necessárias aos quatro carros líderes e às quatro motocicletas. O modo original continua usando os estoques de 2016.
+O modo contínuo usa estoques próprios em [Hannover](../../conf/team-g1-completescenario/helpers/2016/continuous-facilities-hannover.xml) e [Clausthal](../../conf/team-g1-completescenario/helpers/2016/continuous-facilities-clausthal.xml). Cada mapa oferece pelo menos quatro unidades de `tool2` e de `tool3`, necessárias aos quatro carros líderes e às quatro motocicletas. Os pedidos de preço fixo do modo contínuo estão em [Londres](../../conf/team-g1-completescenario/helpers/2016/continuous-jobs-london.xml) e em um [arquivo único para Hannover e Clausthal](../../conf/team-g1-completescenario/helpers/2016/continuous-jobs-single-storage.xml). Os dois arquivos têm os mesmos 20 pedidos distribuídos até o passo 990. Como Hannover e Clausthal têm só o armazém `storage1`, o arquivo único entrega todos os pedidos nele. O modo original continua usando os estoques e os pedidos de 2016.
 
 ---
 
