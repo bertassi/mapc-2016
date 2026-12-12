@@ -25,6 +25,8 @@ flowchart TD
 ### A Origem na Pós-Graduação da USP (2016)
 O projeto foi desenvolvido pelo **Grupo 1** como exercício prático da disciplina de pós-graduação **PCS-5703 — Sistemas Multiagentes**, oferecida pela Escola Politécnica da USP no primeiro semestre de 2016 e ministrada por **Jaime Simão Sichman** e **Anarosa Alves Franco Brandão**. Com colaboração técnica entre grupos da turma, o pacote base da competição foi separado nas três camadas do JaCaMo. A estratégia priorizou trabalhos de preço fixo (`pricedJobs`) e a montagem cooperativa de `material3`. A demonstração ocorreu em **17 de junho de 2016** e foi seguida de um convite para inscrição no torneio mundial.
 
+O Grupo 1 era formado pelos discentes Eduardo Bertassi, Igor C. A. de Lima e Rosalia Caya. Uma versão anterior do projeto está disponível no [repositório de Igor](https://github.com/igorcadelima/mapc-g1-pcs5703).
+
 ### O Resgate e a Evolução Dez Anos Depois (2026)
 Em **dezembro de 2026**, o código foi resgatado sobre **OpenJDK 21 LTS** e **Gradle Wrapper**, atualizado para o motor oficial final do torneio de setembro de 2016 (`agentcontest-2016-1.3.2` e `eismassim-2.8`), convertido integralmente para **UTF-8**, restaurado nos monitores gráficos (desktop HTTPS e navegador web) e expandido com o modo **`--continuous`**: quatro esquadrões autônomos operando durante todos os 1000 passos, com reserva dinâmica de trabalhos, proteção contra lojas abusivas, recarga autônoma, serviço de guincho e correção das causas profundas de dessincronização multiagente. A narrativa completa está em [docs/origin-story/README.md](docs/origin-story/README.md).
 
