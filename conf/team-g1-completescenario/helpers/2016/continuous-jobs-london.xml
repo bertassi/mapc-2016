@@ -1,0 +1,83 @@
+<jobs>
+	<job id="cjob1" type="priced" firstStepActive="1" lastStepActive="260" reward="3500" storageId="storage1">
+		<products><product id="material1" amount="2" /></products>
+	</job>
+	<job id="cjob2" type="priced" firstStepActive="1" lastStepActive="260" reward="4200" storageId="storage2">
+		<products><product id="material2" amount="2" /></products>
+	</job>
+	<job id="cjob3" type="priced" firstStepActive="1" lastStepActive="320" reward="8500" storageId="storage1">
+		<products><product id="material3" amount="1" /></products>
+	</job>
+	<job id="cjob4" type="priced" firstStepActive="1" lastStepActive="280" reward="5000" storageId="storage2">
+		<products>
+			<product id="material1" amount="2" />
+			<product id="material2" amount="1" />
+		</products>
+	</job>
+	<job id="cjob5" type="priced" firstStepActive="20" lastStepActive="340" reward="4800" storageId="storage1">
+		<products>
+			<product id="base3" amount="2" />
+			<product id="material1" amount="1" />
+		</products>
+	</job>
+	<job id="cjob6" type="priced" firstStepActive="35" lastStepActive="380" reward="9000" storageId="storage2">
+		<products><product id="material3" amount="1" /></products>
+	</job>
+	<job id="cjob7" type="priced" firstStepActive="50" lastStepActive="400" reward="5500" storageId="storage1">
+		<products>
+			<product id="material1" amount="3" />
+			<product id="material2" amount="2" />
+		</products>
+	</job>
+	<job id="cjob8" type="priced" firstStepActive="65" lastStepActive="440" reward="14000" storageId="storage2">
+		<products><product id="material3" amount="2" /></products>
+	</job>
+	<job id="cjob9" type="priced" firstStepActive="85" lastStepActive="460" reward="4000" storageId="storage1">
+		<products><product id="material2" amount="2" /></products>
+	</job>
+	<job id="cjob10" type="priced" firstStepActive="105" lastStepActive="500" reward="9200" storageId="storage1">
+		<products><product id="material3" amount="1" /></products>
+	</job>
+	<job id="cjob11" type="priced" firstStepActive="130" lastStepActive="540" reward="6200" storageId="storage2">
+		<products>
+			<product id="material1" amount="3" />
+			<product id="base3" amount="2" />
+		</products>
+	</job>
+	<job id="cjob12" type="priced" firstStepActive="155" lastStepActive="580" reward="9500" storageId="storage1">
+		<products><product id="material3" amount="1" /></products>
+	</job>
+	<job id="cjob13" type="priced" firstStepActive="185" lastStepActive="620" reward="5800" storageId="storage2">
+		<products>
+			<product id="material1" amount="2" />
+			<product id="material2" amount="2" />
+		</products>
+	</job>
+	<job id="cjob14" type="priced" firstStepActive="215" lastStepActive="660" reward="15000" storageId="storage1">
+		<products><product id="material3" amount="2" /></products>
+	</job>
+	<job id="cjob15" type="priced" firstStepActive="250" lastStepActive="700" reward="4500" storageId="storage2">
+		<products><product id="material1" amount="3" /></products>
+	</job>
+	<job id="cjob16" type="priced" firstStepActive="285" lastStepActive="750" reward="9500" storageId="storage1">
+		<products><product id="material3" amount="1" /></products>
+	</job>
+	<job id="cjob17" type="priced" firstStepActive="325" lastStepActive="800" reward="6000" storageId="storage2">
+		<products>
+			<product id="material2" amount="2" />
+			<product id="base3" amount="2" />
+		</products>
+	</job>
+	<job id="cjob18" type="priced" firstStepActive="370" lastStepActive="860" reward="15000" storageId="storage1">
+		<products><product id="material3" amount="2" /></products>
+	</job>
+	<job id="cjob19" type="priced" firstStepActive="420" lastStepActive="920" reward="6500" storageId="storage2">
+		<products>
+			<product id="material1" amount="3" />
+			<product id="material2" amount="2" />
+		</products>
+	</job>
+	<job id="cjob20" type="priced" firstStepActive="470" lastStepActive="990" reward="10000" storageId="storage1">
+		<products><product id="material3" amount="1" /></products>
+	</job>
+</jobs>

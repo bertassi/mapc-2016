@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAPC 2016 — Guia Oficial, Requisitos e Histórico da Competição</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --ink: #1f2937;
+      --muted: #4b5563;
+      --accent: #9a3412;
+      --accent-soft: #ffedd5;
+      --border: #e5e7eb;
+      --badge-bg: #eff6ff;
+      --badge-ink: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #7c2d12 0%, #9a3412 60%, #b45309 100%);
+      color: #fff;
+      padding: 2.5rem 1.5rem 1.8rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0 auto;
+      max-width: 820px;
+      color: #ffedd5;
+      font-size: 1.05rem;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 1rem;
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+    }
+    nav a:hover { background: var(--accent-soft); }
+    main {
+      max-width: 1080px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    h2 {
+      margin-top: 0;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent-soft);
+      padding-bottom: 0.45rem;
+      font-size: 1.45rem;
+    }
+    h3 {
+      margin: 1.35rem 0 0.5rem;
+      font-size: 1.12rem;
+      color: #111827;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      background: #fafafa;
+    }
+    .card h4 {
+      margin: 0 0 0.4rem;
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0;
+      font-size: 0.94rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--accent-soft);
+      color: #7c2d12;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #fcfcfd; }
+    .timeline {
+      border-left: 3px solid var(--accent);
+      margin: 1rem 0 0.5rem 0.6rem;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .timeline-item strong { color: #7c2d12; }
+    code {
+      background: #f3f4f6;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    a.doc-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a.doc-link:hover { text-decoration: underline; }
+    ul.ref-list {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Multi-Agent Programming Contest 2016 — Cenário City</h1>
+  <p>Síntese documental completa baseada nos manuais, regulamentos e registros oficiais arquivados da 11ª edição organizada pela Clausthal University of Technology (TU Clausthal, Alemanha).</p>
+</header>
+
+<nav>
+  <a href="#visao-geral">Visão Geral</a>
+  <a href="#requisitos">Requisitos das Equipes</a>
+  <a href="#cenario-regras">Regras e Pontuação</a>
+  <a href="#veiculos-instalacoes">Veículos e Cidade</a>
+  <a href="#historico">Histórico e Resultados 2016</a>
+  <a href="#changelog">Evolução do Simulador</a>
+  <a href="#acervo">Documentos Locais</a>
+  <a href="#referencias">Referências ABNT</a>
+</nav>
+
+<main>
+
+  <section id="visao-geral">
+    <h2>1. Visão Geral da Competição</h2>
+    <p>Criado em 2005 pela <strong>TU Clausthal</strong>, o <em>Multi-Agent Programming Contest (MAPC)</em> é um torneio científico anual concebido para colocar sistemas multiagentes frente a frente em cenários dinâmicos e comparar linguagens orientadas a agentes com abordagens tradicionais de programação.</p>
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge">Organização Oficial (2016)</span>
+        <h4>Comitê da TU Clausthal</h4>
+        <p><strong>Organizadores:</strong> Tobias Ahlbrecht, Jürgen Dix e Niklas Fiekas (Department of Informatics, Clausthal University of Technology).</p>
+        <p><strong>Steering Committee:</strong> Mehdi Dastani (Utrecht), Jürgen Dix (TU Clausthal), Jomi Fred Hübner (UFSC) e Peter Novák (TU Delft).</p>
+      </div>
+      <div class="card">
+        <span class="badge">5ª Fase Histórica</span>
+        <h4>Cenário &ldquo;Agents in the City&rdquo;</h4>
+        <p>Duas equipes de <strong>16 veículos autônomos</strong> competem sobre a malha viária real de cidades extraídas do OpenStreetMap, comprando insumos e ferramentas, montando produtos cooperativamente em oficinas e entregando encomendas para maximizar o capital da equipe ao longo de 1000 passos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="requisitos">
+    <h2>2. Requisitos do Projeto e O Que Se Espera das Equipes</h2>
+    <p>De acordo com a chamada de participação (<code>cfp.txt</code>), o regulamento (<code>CONTEST</code>) e a especificação técnica (<code>scenario.pdf</code>), a construção de um time para o MAPC 2016 envolvia exigências organizacionais e desafios concretos de engenharia de agentes:</p>
+    <div class="grid-2">
+      <div class="card">
+        <h4>Exigências Formais da Competição</h4>
+        <ul>
+          <li>Submissão de descrição técnica registrando formalmente a arquitetura da equipe.</li>
+          <li>Aprovação na rodada de qualificação: completar 200 passos no mapa de Londres com <strong>menos de 20% de atrasos (<code>noAction</code>)</strong>.</li>
+          <li>Execução remota estável conectando os 16 agentes via protocolo XML/TCP aos servidores da organização.</li>
+          <li>Liberação do código-fonte após o campeonato e publicação de artigo científico avaliado por pares na revista <em>IJAOSE</em>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Expectativas Técnicas sobre os Agentes</h4>
+        <ul>
+          <li><strong>Divisão de papéis heterogêneos:</strong> combinar velocidade e voo direto dos Drones com capacidade pesada dos Caminhões e versatilidade de Carros e Motos.</li>
+          <li><strong>Manufatura sincronizada:</strong> reunir múltiplos agentes com ferramentas e peças distintas na mesma oficina e no mesmo passo para executar <code>assemble</code> e <code>assist_assemble</code>.</li>
+          <li><strong>Avaliação econômica ativa:</strong> escolher trabalhos lucrativos, evitar lojas com preços desfavoráveis e não permanecer passivo no mapa.</li>
+          <li><strong>Tolerância a falhas e energia:</strong> tratar a falha aleatória de 1% em toda ação (<code>failed_random</code>), recarregar baterias preventivamente e acionar guincho (<code>call_breakdown_service</code>) em panes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="cenario-regras">
+    <h2>3. Regras Oficiais, Pontuação e Parâmetros</h2>
+    <p>Cada confronto oficial entre duas equipes consiste em <strong>3 simulações</strong> de <strong>1000 passos</strong> cada, disputadas em três cidades reais (Londres, Hannover e San Francisco). A pontuação da tabela do campeonato premia não apenas vencer o adversário na partida, mas encerrar acima do capital inicial:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Desfecho da Simulação</th>
+          <th>Condição de Capital Final (<code>money</code>)</th>
+          <th>Pontos no Campeonato</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Vitória com lucro líquido</strong></td>
+          <td>Saldo maior que o oponente e <code>money &gt; seedCapital</code></td>
+          <td><strong>3 pontos</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Vitória sem lucro líquido</strong></td>
+          <td>Saldo maior que o oponente e <code>money &lt;= seedCapital</code></td>
+          <td><strong>2 pontos</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Empate</strong></td>
+          <td>Saldos finais exatamente iguais</td>
+          <td><strong>1 ponto</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Derrota</strong></td>
+          <td>Saldo menor que o do oponente</td>
+          <td><strong>0 pontos</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p><em>Critério de desempate geral:</em> soma acumulada do saldo final em dinheiro obtido pela equipe ao longo de todas as simulações do torneio.</p>
+
+    <h3>Parâmetros Globais do Simulador</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Parâmetro</th>
+          <th>Valor de referência</th>
+          <th>Significado no simulador e exemplo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>steps</code></td><td><code>1000</code></td><td>Limite de passos por simulação. Uma encomenda que exige mais passos do que restam no mapa não poderá ser concluída naquela simulação.</td></tr>
+        <tr><td><code>seedCapital</code></td><td><code>50000</code> no torneio / <code>500000</code> nos cenários fixos locais</td><td>Saldo inicial compartilhado entre os 16 veículos. Uma compra de <code>200</code> no torneio deixa <code>49800</code> disponíveis para toda a equipe, se for a primeira despesa.</td></tr>
+        <tr><td><code>proximity</code></td><td><code>0.0002</code></td><td>Tolerância em coordenadas geográficas para interagir com uma instalação. Uma compra só pode ser feita quando o veículo estiver dentro da tolerância da loja.</td></tr>
+        <tr><td><code>cellSize</code></td><td><code>0.001</code></td><td>Espaçamento usado para discretizar rotas. No voo direto, por exemplo, o servidor divide o deslocamento do drone em pontos intermediários.</td></tr>
+        <tr><td><code>serviceTime</code></td><td><code>25</code> passos</td><td>Espera pelo guincho após <code>call_breakdown_service</code>. Um caminhão que esgota a bateria pode perder 25 passos enquanto a encomenda continua com prazo correndo.</td></tr>
+        <tr><td><code>serviceFee</code></td><td><code>500</code></td><td>Custo do guincho debitado da equipe. Um saldo de <code>15000</code> passa para <code>14500</code> ao pagar o serviço, sem outras movimentações.</td></tr>
+        <tr><td>Falha aleatória</td><td><code>1%</code> por ação</td><td>Uma ação válida pode retornar <code>failed_random</code>. Uma montagem que falha dessa forma exige nova tentativa, se ainda houver tempo.</td></tr>
+        <tr><td>Reembolso de ferramentas</td><td><code>70%</code> do valor</td><td>Crédito calculado no fim da simulação pelas ferramentas em posse. Uma ferramenta de valor <code>1000</code> acrescenta <code>700</code> ao saldo final.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="veiculos-instalacoes">
+    <h2>4. Papéis dos Veículos, Instalações e Trabalhos</h2>
+    <div class="grid-4">
+      <div class="card">
+        <span class="badge">Terrestre Versátil</span>
+        <h4>Car (Carro)</h4>
+        <p>Velocidade: <code>3</code><br>Carga: <code>550</code><br>Bateria: <code>500</code><br>Segue ruas reais via GraphHopper; ideal para liderar montagens e entregas médias.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Aéreo Rápido</span>
+        <h4>Drone</h4>
+        <p>Velocidade: <code>5</code><br>Carga: <code>100</code><br>Bateria: <code>250</code><br>Voa em linha reta ignorando o traçado viário; excelente para peças leves e urgentes.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Terrestre Ágil</span>
+        <h4>Motorcycle (Moto)</h4>
+        <p>Velocidade: <code>4</code><br>Carga: <code>300</code><br>Bateria: <code>350</code><br>Segue ruas reais com alta mobilidade e capacidade intermediária de transporte.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Transporte Pesado</span>
+        <h4>Truck (Caminhão)</h4>
+        <p>Velocidade: <code>2</code><br>Carga: <code>3000</code><br>Bateria: <code>1000</code><br>Segue ruas reais; indispensável para bases volumosas e transporte em grande escala.</p>
+      </div>
+    </div>
+
+    <h3>Instalações e Modalidades de Trabalho</h3>
+    <ul>
+      <li><strong>Lojas (<code>shop</code>):</strong> comercializam matérias-primas (<code>base</code>) e ferramentas (<code>tool</code>) com reposição periódica e variação de preços entre estabelecimentos.</li>
+      <li><strong>Oficinas (<code>workshop</code>):</strong> espaço onde um agente executa <code>assemble(item)</code> auxiliado no mesmo turno por colegas executando <code>assist_assemble(agenteMontador)</code>.</li>
+      <li><strong>Postos de recarga (<code>chargingStation</code>):</strong> recarregam a bateria dos veículos segundo capacidade de vagas simultâneas, taxa de carga e preço de energia.</li>
+      <li><strong>Armazéns (<code>storage</code>) e Descarte (<code>dump</code>):</strong> armazéns recebem entregas parciais ou completas de trabalhos (<code>deliver_job</code>) e permitem guarda temporária (<code>store</code> / <code>retrieve</code>); pontos de descarte eliminam carga excedente.</li>
+      <li><strong>Trabalhos (<code>pricedJob</code>, <code>auctionJob</code> e <code>postedJob</code>):</strong> encomendas de preço fixo imediato, leilões disputados pelo menor lance (<code>bid_for_job</code>) e trabalhos publicados pelas próprias equipes.</li>
+    </ul>
+  </section>
+
+  <section id="historico">
+    <h2>5. Histórico Detalhado do MAPC e Resultados de 2016</h2>
+    <h3>As Cinco Gerações de Cenários (2005–2016)</h3>
+    <div class="timeline">
+      <div class="timeline-item"><strong>2005 — Coleta em Grade:</strong> cenário inaugural de busca e depósito de alimentos sem infraestrutura online.</div>
+      <div class="timeline-item"><strong>2006–2007 — Gold Miners:</strong> estreia da arquitetura cliente-servidor online MASSim com apuração automatizada.</div>
+      <div class="timeline-item"><strong>2008–2010 — Cows and Cowboys:</strong> coordenação espacial coletiva para condução de rebanhos sob oposição.</div>
+      <div class="timeline-item"><strong>2011–2014 — Agents on Mars:</strong> equipes de agentes com papéis distintos dominando territórios em grafos marcianos.</div>
+      <div class="timeline-item"><strong>2015–2016 — Agents in the City:</strong> logística urbana realista sobre mapas OpenStreetMap com 16 veículos por time.</div>
+    </div>
+
+    <h3>Calendário Executado na Edição de 2016</h3>
+    <ul>
+      <li><strong>23/06/2016:</strong> liberação do pacote consolidado da competição.</li>
+      <li><strong>Até 31/07/2016:</strong> fase de testes locais pelas equipes universitárias.</li>
+      <li><strong>01/08 a 15/08/2016:</strong> inscrições oficiais (prorrogadas) e testes de conexão sob demanda até 21/08/2016.</li>
+      <li><strong>01 e 02/09/2016:</strong> qualificação oficial em Londres (200 passos; Flisvos-2016, BathTUB, lampe, Python-DTU e PUCRS aprovadas com 0 timeouts; LTI-USP retirou-se).</li>
+      <li><strong>12 e 13/09/2016:</strong> disputa do torneio mundial em dois servidores simultâneos nos mapas de <strong>London</strong>, <strong>Hannover</strong> e <strong>San Francisco</strong>.</li>
+      <li><strong>31/10/2016:</strong> submissão dos artigos científicos das equipes para o periódico <em>International Journal of Agent-Oriented Software Engineering</em>.</li>
+    </ul>
+
+    <h3>Classificação Final do Torneio Mundial (Setembro de 2016)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Posição</th>
+          <th>Equipe</th>
+          <th>Afiliação</th>
+          <th>Plataforma / Linguagem</th>
+          <th>Pontos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1º</strong></td><td><strong>PUCRS</strong></td><td>Pontifícia Universidade Católica do Rio Grande do Sul (Brasil)</td><td><strong>JaCaMo</strong></td><td><strong>33</strong></td></tr>
+        <tr><td><strong>2º</strong></td><td><strong>Flisvos-2016</strong></td><td>Grécia</td><td>Python</td><td><strong>30</strong></td></tr>
+        <tr><td><strong>3º</strong></td><td><strong>lampe</strong></td><td>Technische Universität Clausthal (Alemanha)</td><td>C++</td><td><strong>12</strong></td></tr>
+        <tr><td><strong>4º</strong></td><td><strong>Python-DTU</strong></td><td>Technical University of Denmark (Dinamarca)</td><td>Python</td><td><strong>6</strong></td></tr>
+        <tr><td><strong>5º</strong></td><td><strong>BathTUB</strong></td><td>Technische Universität Berlin (Alemanha)</td><td>JIAC</td><td><strong>5</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Placar de Todos os Confrontos Oficiais (Sim 1: London | Sim 2: Hannover | Sim 3: San Francisco)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Confronto</th>
+          <th>Simulação 1 (Saldo A : B)</th>
+          <th>Simulação 2 (Saldo A : B)</th>
+          <th>Simulação 3 (Saldo A : B)</th>
+          <th>Pontos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>BathTUB vs. Python-DTU</td><td>-640.533 : 49.725</td><td>-111.406 : 39.123</td><td>50.000 : 38.919</td><td>2 : 4</td></tr>
+        <tr><td>BathTUB vs. PUCRS</td><td>-1.039 : 851.268</td><td>50.000 : 102.345</td><td>36.921 : 227.144</td><td>0 : 9</td></tr>
+        <tr><td>lampe vs. PUCRS</td><td>63.776 : 73.549</td><td>55.518 : 159.922</td><td>50.000 : 61.728</td><td>0 : 9</td></tr>
+        <tr><td>Flisvos-2016 vs. lampe</td><td>485.984 : -3.022</td><td>117.353 : 54.555</td><td>288.760 : 47.422</td><td>9 : 0</td></tr>
+        <tr><td>Flisvos-2016 vs. Python-DTU</td><td>2.610.354 : 36.764</td><td>1.156.322 : 48.404</td><td>138.718 : 43.968</td><td>9 : 0</td></tr>
+        <tr><td>BathTUB vs. Flisvos-2016</td><td>184.763 : 657.500</td><td>-508.096 : 977.580</td><td>37.258 : 164.839</td><td>0 : 9</td></tr>
+        <tr><td>Flisvos-2016 vs. PUCRS</td><td>109.387 : 86.775</td><td>140.856 : 150.358</td><td>350.240 : 761.920</td><td>3 : 6</td></tr>
+        <tr><td>PUCRS vs. Python-DTU</td><td>136.401 : 42.882</td><td>3.517.745 : 47.897</td><td>374.010 : 47.671</td><td>9 : 0</td></tr>
+        <tr><td>lampe vs. Python-DTU</td><td>38.280 : 40.863</td><td>172.963 : 47.410</td><td>321.791 : 49.088</td><td>6 : 2</td></tr>
+        <tr><td>BathTUB vs. lampe</td><td>64.875 : 50.710</td><td>38.638 : 85.114</td><td>173.379 : 383.046</td><td>3 : 6</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="changelog">
+    <h2>6. Evolução Técnica do Simulador no CHANGELOG Oficial</h2>
+    <p>O arquivo <code>documents/CHANGELOG</code> explica por que a atualização do repositório da versão preliminar <code>2016-1.0</code> para a versão final <code>2016-1.3.2</code> foi indispensável:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Versão</th>
+          <th>Principais Mudanças e Correções Oficiais</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>2016-1.0</code> + <code>eismassim 2.7</code></td><td>Suporte a 16 agentes, geração aleatória, ação <code>call_breakdown_service</code>, <code>failed_no_route</code> e nova regra de pontuação.</td></tr>
+        <tr><td><code>2016-1.1</code></td><td>Corrigido bug crítico em que o item montado não era entregue ao agente montador; adicionado reembolso final de 70% do valor das ferramentas.</td></tr>
+        <tr><td><code>2016-1.2</code></td><td>Corrigido bug que impedia recuperar itens entregues; adicionado documento <code>CONTEST</code> com parâmetros oficiais.</td></tr>
+        <tr><td><code>2016-1.3</code> + <code>eismassim 2.8</code></td><td>Corrigida rejeição da ação <code>call_breakdown_service</code> no <code>eismassim</code>; corrigida percepção de itens em <code>storage</code>; ordenação alfabética de itens.</td></tr>
+        <tr><td><code>2016-1.3.1</code> e <code>2016-1.3.2</code></td><td>Inclusão dos mapas do torneio, prevenção de exceções no GraphHopper, valor correto de <code>seedcapital</code>, percepção <code>delivered</code> em trabalhos e correção de brecha competitiva.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="acervo">
+    <h2>7. Acesso Direto aos Documentos Originais Locais</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h4>Manuais e Especificações (PDF / Texto)</h4>
+        <ul>
+          <li><a class="doc-link" href="documents/scenario.pdf">documents/scenario.pdf</a> — Regras completas do cenário City</li>
+          <li><a class="doc-link" href="documents/CONTEST">documents/CONTEST</a> — Parâmetros oficiais e sistema de pontos</li>
+          <li><a class="doc-link" href="documents/protocol.pdf">documents/protocol.pdf</a> — Protocolo XML/TCP cliente-servidor</li>
+          <li><a class="doc-link" href="documents/eismassim.pdf">documents/eismassim.pdf</a> — Manual da interface EISMASSim</li>
+          <li><a class="doc-link" href="documents/massim-server.pdf">documents/massim-server.pdf</a> — Operação do servidor MASSim</li>
+          <li><a class="doc-link" href="documents/javaagents.pdf">documents/javaagents.pdf</a> — Agentes base em Java</li>
+          <li><a class="doc-link" href="documents/readmefirst.pdf">documents/readmefirst.pdf</a> — Guia inicial do pacote</li>
+          <li><a class="doc-link" href="documents/CHANGELOG">documents/CHANGELOG</a> — Histórico completo de versões</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Artigos Científicos e Registros do Torneio</h4>
+        <ul>
+          <li><a class="doc-link" href="../papers/mapc2016.pdf">../papers/mapc2016.pdf</a> — Artigo oficial de análise do MAPC 2016</li>
+          <li><a class="doc-link" href="../papers/preface-prelim.pdf">../papers/preface-prelim.pdf</a> — Prefácio preliminar da edição especial</li>
+          <li><a class="doc-link" href="downloads/cfp.txt">downloads/cfp.txt</a> — Chamada oficial de participação</li>
+          <li><a class="doc-link" href="downloads/registration.pdf">downloads/registration.pdf</a> — Formulário oficial de registro</li>
+          <li><a class="doc-link" href="SHA256SUMS">SHA256SUMS</a> — Hashes esperados dos arquivos catalogados. <a href="README.md#como-verificar-o-acervo-com-sha-256">Instruções de verificação</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="referencias">
+    <h2>8. Referências (Padrão ABNT NBR 6023)</h2>
+    <ul class="ref-list">
+      <li>AHLBRECHT, Tobias; DIX, Jürgen; FIEKAS, Niklas. Multi-Agent Programming Contest 2016. <strong>International Journal of Agent-Oriented Software Engineering</strong>, Olney, v. 6, n. 1, p. 58-85, 2018. Pré-impressão arquivada em: <code>docs/papers/mapc2016.pdf</code>.</li>
+      <li>CARDOSO, Rafael Cauê; PEREIRA, Ramon Fraga; KRZISCH, Guilherme; MAGNAGUAGNO, Maurício Cecílio; BASÉGIO, Túlio; MENEGUZZI, Felipe. Team PUCRS: a decentralised multi-agent solution for the agents in the city scenario. <strong>International Journal of Agent-Oriented Software Engineering</strong>, Olney, v. 6, n. 1, p. 3-34, 2018.</li>
+      <li>CLAUSTHAL UNIVERSITY OF TECHNOLOGY. <strong>The Multi-Agent Programming Contest 2016: Agents in the City — Official Documentation Archive</strong>. Clausthal-Zellerfeld: Department of Informatics, TU Clausthal, 2016.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Acervo documental local do projeto MAPC 2016 (USP / PCS-5703 — Resgate e Evolução 2026). Todos os links desta página apontam exclusivamente para arquivos locais verificados.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,4 @@
+gradlew text eol=lf
+*.bat text eol=crlf
+docs/contest-2016/** -text
+docs/papers/** -text

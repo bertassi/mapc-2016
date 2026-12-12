@@ -1,0 +1,14 @@
+/log/*
+!/log/.gitkeep
+/bin/
+/build/
+/.gradle/
+*.class
+/backup/
+/graphs/
+/xmls/
+/cache/
+/*.raw
+/docs/contest-2016/downloads/massim-2016-1.3.2-bin.tar.xz
+__pycache__/
+*.pyc

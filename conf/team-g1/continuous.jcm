@@ -1,0 +1,105 @@
+/*
+ * Continuous 4-Squad JaCaMo Team for MAPC 2016 (2026 Evolution)
+ * Divides the 16 vehicles into 4 autonomous squads that continuously claim,
+ * assemble, recharge and deliver pricedJobs throughout the entire match.
+ */
+
+mas mapc_continuous {
+
+    // Squad 1 (a1..a4)
+    agent vehicle1: continuous_vehicle.asl {
+        beliefs: my_squad(1, vehicle1, a1, vehicle2, vehicle3, vehicle4)
+        goals:   register_EIS("connectionA1")
+    }
+    agent vehicle2: continuous_vehicle.asl {
+        beliefs: my_squad(1, vehicle1, a1, vehicle2, vehicle3, vehicle4)
+        goals:   register_EIS("connectionA2")
+    }
+    agent vehicle3: continuous_vehicle.asl {
+        beliefs: my_squad(1, vehicle1, a1, vehicle2, vehicle3, vehicle4)
+        goals:   register_EIS("connectionA3")
+    }
+    agent vehicle4: continuous_vehicle.asl {
+        beliefs: my_squad(1, vehicle1, a1, vehicle2, vehicle3, vehicle4)
+        goals:   register_EIS("connectionA4")
+    }
+
+    // Squad 2 (a5..a8)
+    agent vehicle5: continuous_vehicle.asl {
+        beliefs: my_squad(2, vehicle5, a5, vehicle6, vehicle7, vehicle8)
+        goals:   register_EIS("connectionA5")
+    }
+    agent vehicle6: continuous_vehicle.asl {
+        beliefs: my_squad(2, vehicle5, a5, vehicle6, vehicle7, vehicle8)
+        goals:   register_EIS("connectionA6")
+    }
+    agent vehicle7: continuous_vehicle.asl {
+        beliefs: my_squad(2, vehicle5, a5, vehicle6, vehicle7, vehicle8)
+        goals:   register_EIS("connectionA7")
+    }
+    agent vehicle8: continuous_vehicle.asl {
+        beliefs: my_squad(2, vehicle5, a5, vehicle6, vehicle7, vehicle8)
+        goals:   register_EIS("connectionA8")
+    }
+
+    // Squad 3 (a9..a12)
+    agent vehicle9: continuous_vehicle.asl {
+        beliefs: my_squad(3, vehicle9, a9, vehicle10, vehicle11, vehicle12)
+        goals:   register_EIS("connectionA9")
+    }
+    agent vehicle10: continuous_vehicle.asl {
+        beliefs: my_squad(3, vehicle9, a9, vehicle10, vehicle11, vehicle12)
+        goals:   register_EIS("connectionA10")
+    }
+    agent vehicle11: continuous_vehicle.asl {
+        beliefs: my_squad(3, vehicle9, a9, vehicle10, vehicle11, vehicle12)
+        goals:   register_EIS("connectionA11")
+    }
+    agent vehicle12: continuous_vehicle.asl {
+        beliefs: my_squad(3, vehicle9, a9, vehicle10, vehicle11, vehicle12)
+        goals:   register_EIS("connectionA12")
+    }
+
+    // Squad 4 (a13..a16)
+    agent vehicle13: continuous_vehicle.asl {
+        beliefs: my_squad(4, vehicle13, a13, vehicle14, vehicle15, vehicle16)
+        goals:   register_EIS("connectionA13")
+    }
+    agent vehicle14: continuous_vehicle.asl {
+        beliefs: my_squad(4, vehicle13, a13, vehicle14, vehicle15, vehicle16)
+        goals:   register_EIS("connectionA14")
+    }
+    agent vehicle15: continuous_vehicle.asl {
+        beliefs: my_squad(4, vehicle13, a13, vehicle14, vehicle15, vehicle16)
+        goals:   register_EIS("connectionA15")
+    }
+    agent vehicle16: continuous_vehicle.asl {
+        beliefs: my_squad(4, vehicle13, a13, vehicle14, vehicle15, vehicle16)
+        goals:   register_EIS("connectionA16")
+    }
+
+    organisation mapc_org: organization-continuous.xml {
+        group squad1: squad_group {
+            responsible-for: play1
+            players: vehicle1 car, vehicle2 drone, vehicle3 motorcycle, vehicle4 truck
+        }
+        group squad2: squad_group {
+            responsible-for: play2
+            players: vehicle5 car, vehicle6 drone, vehicle7 motorcycle, vehicle8 truck
+        }
+        group squad3: squad_group {
+            responsible-for: play3
+            players: vehicle9 car, vehicle10 drone, vehicle11 motorcycle, vehicle12 truck
+        }
+        group squad4: squad_group {
+            responsible-for: play4
+            players: vehicle13 car, vehicle14 drone, vehicle15 motorcycle, vehicle16 truck
+        }
+        scheme play1: squad_sch
+        scheme play2: squad_sch
+        scheme play3: squad_sch
+        scheme play4: squad_sch
+    }
+
+    asl-path: "./src/usp/mapc/g1/agt/continuous"
+}

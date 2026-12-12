@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<organisational-specification
+    id="mapc_continuous_org"
+    os-version="0.8"
+    xmlns="http://moise.sourceforge.net/os"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://moise.sourceforge.net/os http://moise.sourceforge.net/xml/os.xsd">
+
+    <structural-specification>
+        <role-definitions>
+            <role id="car" />
+            <role id="drone" />
+            <role id="motorcycle" />
+            <role id="truck" />
+        </role-definitions>
+
+        <group-specification id="squad_group">
+            <roles>
+                <role id="car" min="1" max="1"/>
+                <role id="drone" min="1" max="1"/>
+                <role id="motorcycle" min="1" max="1"/>
+                <role id="truck" min="1" max="1"/>
+            </roles>
+        </group-specification>
+    </structural-specification>
+
+    <functional-specification>
+        <scheme id="squad_sch">
+            <goal id="Continuous_Operations">
+                <plan operator="parallel">
+                    <goal id="runSquadLeader" />
+                    <goal id="runSquadDrone" />
+                    <goal id="runSquadMoto" />
+                    <goal id="runSquadTruck" />
+                </plan>
+            </goal>
+
+            <mission id="m_leader" min="1" max="1">
+                <goal id="runSquadLeader"/>
+            </mission>
+            <mission id="m_drone" min="1" max="1">
+                <goal id="runSquadDrone"/>
+            </mission>
+            <mission id="m_moto" min="1" max="1">
+                <goal id="runSquadMoto"/>
+            </mission>
+            <mission id="m_truck" min="1" max="1">
+                <goal id="runSquadTruck"/>
+            </mission>
+        </scheme>
+    </functional-specification>
+
+    <normative-specification>
+        <norm id="n_car"   type="obligation" role="car"        mission="m_leader"/>
+        <norm id="n_drone" type="obligation" role="drone"      mission="m_drone"/>
+        <norm id="n_moto"  type="obligation" role="motorcycle" mission="m_moto"/>
+        <norm id="n_truck" type="obligation" role="truck"      mission="m_truck"/>
+    </normative-specification>
+</organisational-specification>

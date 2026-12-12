@@ -1,0 +1,101 @@
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        resources {
+            srcDirs = ['src']
+            exclude '**/*.java'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'lib', include: ['*.jar'], exclude: ['*-sources.jar'])
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+def runtimeCp = files(projectDir) + sourceSets.main.runtimeClasspath
+
+tasks.register('server', JavaExec) {
+    group = 'mapc'
+    description = 'Inicia o servidor MASSim (use -Pcontinuous para pedidos continuos).'
+    classpath = runtimeCp
+    mainClass = 'massim.server.Server'
+    workingDir = projectDir
+    standardInput = System.in
+    def defaultConf = project.hasProperty('continuous')
+        ? 'conf/team-g1-completescenario/2016-continuous-3sims.xml'
+        : 'conf/team-g1-completescenario/2016-complete-3sims.xml'
+    args '--conf', project.findProperty('conf') ?: defaultConf
+}
+
+tasks.register('jcmTeam', JavaExec) {
+    group = 'mapc'
+    description = 'Compila e inicia o Time A (use -Pcontinuous para 4 esquadroes continuos).'
+    dependsOn 'classes'
+    classpath = runtimeCp
+    mainClass = 'jacamo.infra.JaCaMoLauncher'
+    workingDir = projectDir
+    def jcmFile = project.hasProperty('continuous') ? 'conf/team-g1/continuous.jcm' : 'scenario1.jcm'
+    def jcmArgs = [jcmFile]
+    if (project.hasProperty('debug') && project.property('debug')) {
+        jcmArgs << project.property('debug').toString()
+    }
+    args jcmArgs
+}
+
+tasks.register('javaTeam', JavaExec) {
+    group = 'mapc'
+    description = 'Compila e inicia o Time B (agentes Java).'
+    dependsOn 'classes'
+    classpath = runtimeCp
+    mainClass = 'massim.javaagents.App'
+    workingDir = projectDir
+    args './conf/team-g1/javaagentsconfig.xml'
+}
+
+tasks.register('monitor', JavaExec) {
+    group = 'mapc'
+    description = 'Abre o monitor gráfico conectado em localhost:1099.'
+    dependsOn 'classes'
+    classpath = runtimeCp
+    mainClass = 'util.StartMonitor'
+    workingDir = projectDir
+    args '-rmihost', 'localhost', '-rmiport', '1099'
+}
+
+tasks.register('timeA') {
+    group = 'mapc'
+    description = 'Alias intuitivo para jcmTeam (Time A).'
+    dependsOn 'jcmTeam'
+}
+
+tasks.register('timeB') {
+    group = 'mapc'
+    description = 'Alias intuitivo para javaTeam (Time B).'
+    dependsOn 'javaTeam'
+}
+
+tasks.named('clean') {
+    doLast {
+        delete fileTree(dir: projectDir, include: ['*.raw', '**/*.class'])
+        delete 'bin', 'backup', 'graphs', 'xmls', 'cache'
+        delete fileTree(dir: 'log', exclude: ['.gitkeep'])
+    }
+}
