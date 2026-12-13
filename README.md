@@ -148,6 +148,7 @@ mapc/
 |-- .gitignore              Lista de diretórios e artefatos temporários de execução ignorados pelo Git
 |-- AGENTS.md               Instruções operacionais para agentes de inteligência artificial
 |-- CLAUDE.md               Redirecionamento de instruções do Claude Code para AGENTS.md
+|-- CONTRIBUTING.md         Como contribuir
 |-- LICENSE                 Licença GNU General Public License v3.0
 |-- README.md               Apresentação do projeto, contexto histórico, guia de execução e estrutura
 |-- build.gradle            Script principal de build, toolchain Java 21 e tarefas (server, timeA, timeB, monitor)
@@ -172,11 +173,7 @@ As bibliotecas compiladas da competição procuram caminhos fixos relativos ao d
 
 ## Como contribuir
 
-1. Ler o [estado do projeto](control/STATUS.md) e o [guia de instalação](docs/installation.md).
-2. Rodar `./tools/smoke-test.sh` antes e depois da mudança e conferir que a partida chega ao fim.
-3. Mudanças na estratégia dos agentes também atualizam a [documentação de arquitetura](docs/architecture/README.md).
-4. Não alterar o servidor oficial MASSim nem os mapas, que vêm da competição de 2016.
-5. Descrever no pedido de mudança o que mudou e como foi testado.
+O passo a passo está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentação
 
